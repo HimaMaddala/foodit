@@ -16,7 +16,7 @@
 
 ## Current Focus
 
-> **Next task:** `P1-01`
+> **Next task:** `P2-01`
 
 ## Services at a Glance
 
@@ -141,25 +141,25 @@ food-ordering/
 ## Phase 1: Auth and Catalog in core-service (Week 1, Day 3 to 7)
 
 **Backend (core-service)**
-- [ ] **P1-01** Flyway V1: `users` table (id, name, email, password_hash, role, restaurant_id nullable).
-- [ ] **P1-02** `POST /api/auth/register` with role selection. BCrypt hashing.
+- [x] **P1-01** Flyway V1: `users` table (id, name, email, password_hash, role, restaurant_id nullable).
+- [x] **P1-02** `POST /api/auth/register` with role selection. BCrypt hashing.
   - *Done when:* new user saved and password not stored in plain text.
-- [ ] **P1-03** `POST /api/auth/login` returns JWT with `sub`, `role`, `restaurantId` (owners only), `exp`. Signed with `JWT_SECRET`.
-- [ ] **P1-04** JWT filter and security config. Protect `/api/**` except auth and health.
+- [x] **P1-03** `POST /api/auth/login` returns JWT with `sub`, `role`, `restaurantId` (owners only), `exp`. Signed with `JWT_SECRET`.
+- [x] **P1-04** JWT filter and security config. Protect `/api/**` except auth and health.
   - *Done when:* no token gets 401; valid token passes.
-- [ ] **P1-05** Flyway V2: `restaurants` (id, name, cuisine, rating, owner_id unique, image_url) and `menu_items` (id, restaurant_id, name, category, price, available).
-- [ ] **P1-06** Seed data: 3 restaurants, 8 to 10 menu items each, placeholder images, one owner per restaurant. Load only if tables are empty.
-- [ ] **P1-07** `GET /api/restaurants?search=&cuisine=` with paging.
-- [ ] **P1-08** `GET /api/restaurants/{id}/menu` grouped by category.
-- [ ] **P1-09** `GET /internal/menu-items/{id}` returns id, restaurantId, name, price, available. Not routed through the Angular proxy. Protected by an `X-Internal-Token` header from env var `INTERNAL_TOKEN`.
+- [x] **P1-05** Flyway V2: `restaurants` (id, name, cuisine, rating, owner_id unique, image_url) and `menu_items` (id, restaurant_id, name, category, price, available).
+- [x] **P1-06** Seed data: 3 restaurants, 8 to 10 menu items each, placeholder images, one owner per restaurant. Load only if tables are empty.
+- [x] **P1-07** `GET /api/restaurants?search=&cuisine=` with paging.
+- [x] **P1-08** `GET /api/restaurants/{id}/menu` grouped by category.
+- [x] **P1-09** `GET /internal/menu-items/{id}` returns id, restaurantId, name, price, available. Not routed through the Angular proxy. Protected by an `X-Internal-Token` header from env var `INTERNAL_TOKEN`.
   - *Done when:* call without the header gets 401; with the header returns the item.
 
 **Frontend**
-- [ ] **P1-10** Login and register pages with Tailwind forms. JWT in memory and localStorage.
-- [ ] **P1-11** HTTP interceptor attaches JWT.
-- [ ] **P1-12** Auth guard and role-based redirect (customers to `/`, owners to `/restaurant`).
-- [ ] **P1-13** Customer home: search bar, cuisine chips, restaurant cards (placeholder images).
-- [ ] **P1-14** Restaurant menu page: items grouped by category with "Add" buttons.
+- [x] **P1-10** Login and register pages with Tailwind forms. JWT in memory and localStorage.
+- [x] **P1-11** HTTP interceptor attaches JWT.
+- [x] **P1-12** Auth guard and role-based redirect (customers to `/`, owners to `/restaurant`).
+- [x] **P1-13** Customer home: search bar, cuisine chips, restaurant cards (placeholder images).
+- [x] **P1-14** Restaurant menu page: items grouped by category with "Add" buttons.
 
 ## Phase 2: Cart and Order Placement in order-service (Week 2, Day 1 to 4)
 
@@ -254,6 +254,7 @@ food-ordering/
 | Date | Task | Note |
 |---|---|---|
 | 2026-12-01 | P0-01 to P0-07 | Completed Phase 0 setup: Git repo, AGENTS.md, docker-compose (Postgres 16 + Kafka KRaft + Kafka UI :9000), 3 Spring Boot 3.4.3 services (`com.foodit`), Angular + Tailwind frontend, and proxy verified live. |
+| 2026-12-01 | P1-01 to P1-14 | Completed Phase 1: Flyway V1/V2, JWT auth, catalog & seeder (3 restaurants + owners + demo customer), `/internal/menu-items/{id}` with `X-Internal-Token`, and Angular login/register/home/menu pages. |
 
 ## Decision Log
 
