@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/order_db}
+    username: ${SPRING_DATASOURCE_USERNAME:foodit}
+    password: ${SPRING_DATASOURCE_PASSWORD:foodit_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+server:
+  port: 8081
+
+foodit:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-foodit-jwt-secret-key-must-be-at-least-32-bytes}
+  core:
+    base-url: ${CORE_SERVICE_URL:http://localhost:8080}
+    internal-token: ${INTERNAL_TOKEN:dev-internal-token}
