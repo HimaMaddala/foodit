@@ -16,7 +16,7 @@
 
 ## Current Focus
 
-> **Next task:** `P2-01`
+> **Next task:** `P3-01`
 
 ## Services at a Glance
 
@@ -164,21 +164,21 @@ food-ordering/
 ## Phase 2: Cart and Order Placement in order-service (Week 2, Day 1 to 4)
 
 **Backend (order-service)**
-- [ ] **P2-01** Flyway V1 in `order_db`: `cart_items` (id, user_id, restaurant_id, menu_item_id, name, price, quantity). Endpoints: `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{id}`, `DELETE /api/cart/items/{id}`.
+- [x] **P2-01** Flyway V1 in `order_db`: `cart_items` (id, user_id, restaurant_id, menu_item_id, name, price, quantity). Endpoints: `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{id}`, `DELETE /api/cart/items/{id}`.
   - *Done when:* adding the same item twice increases quantity.
-- [ ] **P2-02** `POST /api/cart/items` calls core `GET /internal/menu-items/{id}` via `RestClient` with a 2-second timeout. Store the price snapshot. If core is down, return 503 with a clear message.
+- [x] **P2-02** `POST /api/cart/items` calls core `GET /internal/menu-items/{id}` via `RestClient` with a 2-second timeout. Store the price snapshot. If core is down, return 503 with a clear message.
   - *Done when:* stopping core-service makes add-to-cart return 503, and nothing is saved.
-- [ ] **P2-03** Flyway V2: `orders` (id, customer_id, restaurant_id, status, payment_status, total_amount, version, created_at) and `order_items` (order_id, menu_item_id, name, price, quantity).
-- [ ] **P2-04** `POST /api/orders` checkout: validate one restaurant, save order as `PENDING_PAYMENT`, copy items, clear cart. All in one local transaction.
-- [ ] **P2-05** `POST /api/orders/{id}/pay` (mock): set `payment_status` to `PAID`, status to `PLACED`, version to 2. Save.
-- [ ] **P2-06** Publish `order.created` after the commit, using `@TransactionalEventListener(phase = AFTER_COMMIT)`, keyed by `orderId`. Producer config: `enable.idempotence=true`, `acks=all`.
+- [x] **P2-03** Flyway V2: `orders` (id, customer_id, restaurant_id, status, payment_status, total_amount, version, created_at) and `order_items` (order_id, menu_item_id, name, price, quantity).
+- [x] **P2-04** `POST /api/orders` checkout: validate one restaurant, save order as `PENDING_PAYMENT`, copy items, clear cart. All in one local transaction.
+- [x] **P2-05** `POST /api/orders/{id}/pay` (mock): set `payment_status` to `PAID`, status to `PLACED`, version to 2. Save.
+- [x] **P2-06** Publish `order.created` after the commit, using `@TransactionalEventListener(phase = AFTER_COMMIT)`, keyed by `orderId`. Producer config: `enable.idempotence=true`, `acks=all`.
   - *Done when:* the message appears in Kafka UI with the right payload, and a forced rollback publishes nothing.
-- [ ] **P2-07** `GET /api/orders` (customer's own) and `GET /api/orders/{id}`.
+- [x] **P2-07** `GET /api/orders` (customer's own) and `GET /api/orders/{id}`.
 
 **Frontend**
-- [ ] **P2-08** Cart drawer (desktop) and sticky bottom bar (mobile) with add, remove, quantity change.
-- [ ] **P2-09** Checkout page: address field, mock pay button, order summary.
-- [ ] **P2-10** Order history page with status badges.
+- [x] **P2-08** Cart drawer (desktop) and sticky bottom bar (mobile) with add, remove, quantity change.
+- [x] **P2-09** Checkout page: address field, mock pay button, order summary.
+- [x] **P2-10** Order history page with status badges.
 
 ## Phase 3: Kafka Workflow (Week 2, Day 5 to Week 3, Day 4)
 
@@ -255,6 +255,7 @@ food-ordering/
 |---|---|---|
 | 2026-12-01 | P0-01 to P0-07 | Completed Phase 0 setup: Git repo, AGENTS.md, docker-compose (Postgres 16 + Kafka KRaft + Kafka UI :9000), 3 Spring Boot 3.4.3 services (`com.foodit`), Angular + Tailwind frontend, and proxy verified live. |
 | 2026-12-01 | P1-01 to P1-14 | Completed Phase 1: Flyway V1/V2, JWT auth, catalog & seeder (3 restaurants + owners + demo customer), `/internal/menu-items/{id}` with `X-Internal-Token`, and Angular login/register/home/menu pages. |
+| 2026-12-01 | P2-01 to P2-10 | Completed Phase 2: `order_db` Flyway V1/V2, `CoreCatalogClient` (2s timeout + 503 fallback), cart, single-restaurant checkout, mock payment, `AFTER_COMMIT` `order.created` Kafka producer, and Angular cart/checkout/order history. |
 
 ## Decision Log
 
