@@ -16,7 +16,7 @@
 
 ## Current Focus
 
-> **Next task:** `P3-01`
+> **Next task:** `P4-01`
 
 ## Services at a Glance
 
@@ -183,37 +183,37 @@ food-ordering/
 ## Phase 3: Kafka Workflow (Week 2, Day 5 to Week 3, Day 4)
 
 **order-service**
-- [ ] **P3-01** Order state machine in one class. Transitions: `PENDING_PAYMENT→PLACED`, `PLACED→ACCEPTED|REJECTED`, `ACCEPTED→PREPARING`, `PREPARING→READY`, `READY→DELIVERED`.
+- [x] **P3-01** Order state machine in one class. Transitions: `PENDING_PAYMENT→PLACED`, `PLACED→ACCEPTED|REJECTED`, `ACCEPTED→PREPARING`, `PREPARING→READY`, `READY→DELIVERED`.
   - *Done when:* an invalid transition throws an error and nothing is saved or published.
-- [ ] **P3-02** `PATCH /api/restaurant/orders/{id}/status` for owners. Checks the `restaurantId` claim matches the order. Uses the state machine, increments `version`, saves, then publishes `order.status-changed` after commit.
+- [x] **P3-02** `PATCH /api/restaurant/orders/{id}/status` for owners. Checks the `restaurantId` claim matches the order. Uses the state machine, increments `version`, saves, then publishes `order.status-changed` after commit.
   - *Done when:* a status change from another restaurant's owner gets 403.
-- [ ] **P3-03** `GET /api/orders/{id}/stream` (customer SSE). Pushes each status change for that order.
+- [x] **P3-03** `GET /api/orders/{id}/stream` (customer SSE). Pushes each status change for that order.
   - *Done when:* changing status in the restaurant UI updates the customer's tracking page without refresh.
-- [ ] **P3-04** Compensation: when status becomes `REJECTED`, publish `payment.refund-requested`. A listener in order-service refunds (mock), sets `payment_status` to `REFUNDED`, and publishes `payment.refunded`.
+- [x] **P3-04** Compensation: when status becomes `REJECTED`, publish `payment.refund-requested`. A listener in order-service refunds (mock), sets `payment_status` to `REFUNDED`, and publishes `payment.refunded`.
   - *Done when:* a rejected order shows `REFUNDED` in the DB and both events appear in Kafka UI.
 
 **core-service**
-- [ ] **P3-05** Consumers for `order.created` and `order.status-changed` (group `core-read-model`). Upsert into `restaurant_orders` (Flyway V3: order_id, restaurant_id, status, version, total_amount, items JSON, updated_at). Apply a status event only if its `version` is higher than the stored version. If a status event arrives first, insert a placeholder row with `restaurant_id` from the event, and fill in items when `order.created` arrives.
+- [x] **P3-05** Consumers for `order.created` and `order.status-changed` (group `core-read-model`). Upsert into `restaurant_orders` (Flyway V3: order_id, restaurant_id, status, version, total_amount, items JSON, updated_at). Apply a status event only if its `version` is higher than the stored version. If a status event arrives first, insert a placeholder row with `restaurant_id` from the event, and fill in items when `order.created` arrives.
   - *Done when:* a status event sent before `order.created` does not fail, and the final row is correct.
-- [ ] **P3-06** `processed_events` table (Flyway). Each consumer checks `eventId` and skips duplicates. Applies to core and notification.
+- [x] **P3-06** `processed_events` table (Flyway). Each consumer checks `eventId` and skips duplicates. Applies to core and notification.
   - *Done when:* the same event published twice produces one row, and the second is logged as skipped.
-- [ ] **P3-07** `GET /api/restaurant/orders/stream` (owner SSE). Pushes read-model changes filtered by the owner's `restaurantId` claim.
+- [x] **P3-07** `GET /api/restaurant/orders/stream` (owner SSE). Pushes read-model changes filtered by the owner's `restaurantId` claim.
   - *Done when:* a new paid order appears on an open dashboard without refresh.
-- [ ] **P3-12** `GET /api/restaurant/orders` on core-service. Returns the owner's existing orders from the read model, grouped or filterable by status. Used to load the board on open.
+- [x] **P3-12** `GET /api/restaurant/orders` on core-service. Returns the owner's existing orders from the read model, grouped or filterable by status. Used to load the board on open.
   - *Done when:* opening `/restaurant` shows orders that were placed before the page was opened.
 
 **notification-service**
-- [ ] **P3-08** Consumers for `order.created`, `order.status-changed`, `payment.refunded` (group `notification-logger`). Log one line each, with `processed_events` dedupe.
+- [x] **P3-08** Consumers for `order.created`, `order.status-changed`, `payment.refunded` (group `notification-logger`). Log one line each, with `processed_events` dedupe.
   - *Done when:* one order produces the expected log lines in the right sequence.
 
 **Cross-cutting (all consumers)**
-- [ ] **P3-09** Error handling: `DefaultErrorHandler` with 3 retries, then `DeadLetterPublishingRecoverer` to `<topic>.DLT`. Applies to core, notification, and the refund listener.
+- [x] **P3-09** Error handling: `DefaultErrorHandler` with 3 retries, then `DeadLetterPublishingRecoverer` to `<topic>.DLT`. Applies to core, notification, and the refund listener.
   - *Done when:* a forced failure produces 3 retries and one message in the `.DLT` topic in Kafka UI.
-- [ ] **P3-10** Verify key-based ordering: all events for one order use the same partition (check partition number in Kafka UI).
+- [x] **P3-10** Verify key-based ordering: all events for one order use the same partition (check partition number in Kafka UI).
 
 **Frontend**
-- [ ] **P3-11** Order tracking page: horizontal stepper (PLACED → DELIVERED) from SSE. "Rejected" and "Refunded" shown as separate states.
-- [ ] **P3-13** Angular SSE helper: a small service that uses `fetch` + `ReadableStream` to read `text/event-stream` with the `Authorization` header. Reconnects with backoff. Used by P3-11 and P4-04.
+- [x] **P3-11** Order tracking page: horizontal stepper (PLACED → DELIVERED) from SSE. "Rejected" and "Refunded" shown as separate states.
+- [x] **P3-13** Angular SSE helper: a small service that uses `fetch` + `ReadableStream` to read `text/event-stream` with the `Authorization` header. Reconnects with backoff. Used by P3-11 and P4-04.
   - *Done when:* the tracking page receives updates with the JWT in the header, and the token does not appear in any URL.
 
 ## Phase 4: Restaurant Dashboard (Week 3, Day 5 to Week 4, Day 1)
@@ -256,6 +256,7 @@ food-ordering/
 | 2026-12-01 | P0-01 to P0-07 | Completed Phase 0 setup: Git repo, AGENTS.md, docker-compose (Postgres 16 + Kafka KRaft + Kafka UI :9000), 3 Spring Boot 3.4.3 services (`com.foodit`), Angular + Tailwind frontend, and proxy verified live. |
 | 2026-12-01 | P1-01 to P1-14 | Completed Phase 1: Flyway V1/V2, JWT auth, catalog & seeder (3 restaurants + owners + demo customer), `/internal/menu-items/{id}` with `X-Internal-Token`, and Angular login/register/home/menu pages. |
 | 2026-12-01 | P2-01 to P2-10 | Completed Phase 2: `order_db` Flyway V1/V2, `CoreCatalogClient` (2s timeout + 503 fallback), cart, single-restaurant checkout, mock payment, `AFTER_COMMIT` `order.created` Kafka producer, and Angular cart/checkout/order history. |
+| 2026-12-01 | P3-01 to P3-13 | Completed Phase 3: `OrderStateMachine`, owner status PATCH, customer & owner SSE, compensating refund saga, `core-read-model` + `notification-logger` with `processed_events` dedupe, 3-retry + `.DLT`, and Angular `fetch` SSE + live tracking stepper. |
 
 ## Decision Log
 

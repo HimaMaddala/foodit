@@ -4,6 +4,8 @@ import com.foodit.order.cart.CartItem;
 import com.foodit.order.cart.CartItemRepository;
 import com.foodit.order.messaging.OrderCreatedDomainEvent;
 import com.foodit.order.messaging.OrderCreatedPayload;
+import com.foodit.order.messaging.OrderStatusChangedDomainEvent;
+import com.foodit.order.messaging.OrderStatusChangedPayload;
 import com.foodit.order.order.dto.CheckoutRequest;
 import com.foodit.order.order.dto.OrderItemDto;
 import com.foodit.order.order.dto.OrderResponse;
@@ -23,15 +25,18 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartItemRepository cartItemRepository;
+    private final OrderStateMachine stateMachine;
     private final ApplicationEventPublisher eventPublisher;
 
     public OrderService(
             OrderRepository orderRepository,
             CartItemRepository cartItemRepository,
+            OrderStateMachine stateMachine,
             ApplicationEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.cartItemRepository = cartItemRepository;
+        this.stateMachine = stateMachine;
         this.eventPublisher = eventPublisher;
     }
 
@@ -86,18 +91,12 @@ public class OrderService {
 
     @Transactional
     public OrderResponse pay(UUID customerId, UUID orderId) {
-        Order order = getOwnedOrder(customerId, orderId);
-
-        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Order is already " + order.getStatus()
-            );
-        }
+        Order order = getOwnedCustomerOrder(customerId, orderId);
+        stateMachine.validateTransition(order.getStatus(), OrderStatus.PLACED);
 
         order.setPaymentStatus(PaymentStatus.PAID);
         order.setStatus(OrderStatus.PLACED);
-        order.setVersion(2);
+        order.setVersion(order.getVersion() + 1);
 
         Order saved = orderRepository.save(order);
 
@@ -121,6 +120,42 @@ public class OrderService {
         return toResponse(saved);
     }
 
+    @Transactional
+    public OrderResponse updateStatus(UUID ownerRestaurantId, UUID orderId, OrderStatus targetStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+        if (ownerRestaurantId == null || !order.getRestaurantId().equals(ownerRestaurantId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Order belongs to another restaurant");
+        }
+
+        OrderStatus previousStatus = order.getStatus();
+        stateMachine.validateTransition(previousStatus, targetStatus);
+
+        order.setStatus(targetStatus);
+        order.setVersion(order.getVersion() + 1);
+        Order saved = orderRepository.save(order);
+
+        OrderStatusChangedPayload payload = new OrderStatusChangedPayload(
+                UUID.randomUUID(),
+                "ORDER_STATUS_CHANGED",
+                Instant.now(),
+                saved.getId(),
+                saved.getVersion(),
+                saved.getRestaurantId(),
+                previousStatus,
+                saved.getStatus()
+        );
+        eventPublisher.publishEvent(new OrderStatusChangedDomainEvent(
+                payload,
+                saved.getPaymentStatus(),
+                saved.getCustomerId(),
+                saved.getTotalAmount()
+        ));
+
+        return toResponse(saved);
+    }
+
     public List<OrderResponse> listCustomerOrders(UUID customerId) {
         return orderRepository.findByCustomerIdOrderByCreatedAtDesc(customerId).stream()
                 .map(this::toResponse)
@@ -128,10 +163,10 @@ public class OrderService {
     }
 
     public OrderResponse getCustomerOrder(UUID customerId, UUID orderId) {
-        return toResponse(getOwnedOrder(customerId, orderId));
+        return toResponse(getOwnedCustomerOrder(customerId, orderId));
     }
 
-    private Order getOwnedOrder(UUID customerId, UUID orderId) {
+    public Order getOwnedCustomerOrder(UUID customerId, UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
 
