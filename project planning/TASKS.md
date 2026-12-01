@@ -16,7 +16,7 @@
 
 ## Current Focus
 
-> **Next task:** `P4-01`
+> **Next task:** `P5-01`
 
 ## Services at a Glance
 
@@ -218,12 +218,12 @@ food-ordering/
 
 ## Phase 4: Restaurant Dashboard (Week 3, Day 5 to Week 4, Day 1)
 
-- [ ] **P4-01** Owner login redirects to `/restaurant`.
-- [ ] **P4-02** Kanban board with 4 columns: New (PLACED), Preparing (ACCEPTED, PREPARING), Ready (READY), Completed (DELIVERED, REJECTED).
-- [ ] **P4-03** Order cards show items, total, time. Buttons: Accept, Reject (only from PLACED), Start Preparing, Mark Ready, Delivered. Only valid actions appear. Actions call order-service.
-- [ ] **P4-04** Board loads from `GET /api/restaurant/orders` (P3-12), then applies changes from the core-service SSE stream (P3-07) via the helper (P3-13). On reconnect, reload the list so no change is missed.
+- [x] **P4-01** Owner login redirects to `/restaurant`.
+- [x] **P4-02** Kanban board with 4 columns: New (PLACED), Preparing (ACCEPTED, PREPARING), Ready (READY), Completed (DELIVERED, REJECTED).
+- [x] **P4-03** Order cards show items, total, time. Buttons: Accept, Reject (only from PLACED), Start Preparing, Mark Ready, Delivered. Only valid actions appear. Actions call order-service.
+- [x] **P4-04** Board updates from core-service SSE (P3-07), no polling. Loads initial list via `GET /api/restaurant/orders` (P3-12) and reloads on SSE reconnect.
   - *Done when:* a card moved in another browser tab updates here, and a dropped connection recovers without a page refresh.
-- [ ] **P4-05** Owner toggles menu item availability: `PATCH /api/restaurant/menu-items/{id}` on core-service.
+- [x] **P4-05** Owner toggles menu item availability: `PATCH /api/restaurant/menu-items/{id}` on core-service.
 
 ## Phase 5: Polish and Reliability Demos (Week 4, Day 2 to 5)
 
@@ -257,6 +257,7 @@ food-ordering/
 | 2026-12-01 | P1-01 to P1-14 | Completed Phase 1: Flyway V1/V2, JWT auth, catalog & seeder (3 restaurants + owners + demo customer), `/internal/menu-items/{id}` with `X-Internal-Token`, and Angular login/register/home/menu pages. |
 | 2026-12-01 | P2-01 to P2-10 | Completed Phase 2: `order_db` Flyway V1/V2, `CoreCatalogClient` (2s timeout + 503 fallback), cart, single-restaurant checkout, mock payment, `AFTER_COMMIT` `order.created` Kafka producer, and Angular cart/checkout/order history. |
 | 2026-12-01 | P3-01 to P3-13 | Completed Phase 3: `OrderStateMachine`, owner status PATCH, customer & owner SSE, compensating refund saga, `core-read-model` + `notification-logger` with `processed_events` dedupe, 3-retry + `.DLT`, and Angular `fetch` SSE + live tracking stepper. |
+| 2026-12-01 | P4-01 to P4-05 | Completed Phase 4: owner menu toggle API (`GET`/`PATCH /api/restaurant/menu-items`), Angular 4-column Kanban board with live SSE updates + reconnect reload, and menu availability tab. |
 
 ## Decision Log
 
