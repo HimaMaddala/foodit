@@ -16,7 +16,7 @@
 
 ## Current Focus
 
-> **Next task:** `P0-01`
+> **Next task:** `P1-01`
 
 ## Services at a Glance
 
@@ -62,7 +62,7 @@ food-ordering/
 | Item | Value |
 |---|---|
 | Backend | Java 21, Spring Boot 3.x, Maven, three services |
-| Package | `com.example.food` (placeholder; `.core`, `.order`, `.notification` sub-packages) |
+| Package | `com.foodit` (`.core`, `.order`, `.notification` sub-packages) |
 | Frontend | Angular 17+, Tailwind CSS |
 | Database | One PostgreSQL 16 instance in Docker with three databases: `core_db`, `order_db`, `notification_db`. Each service uses only its own database. |
 | Schema | Flyway migrations per service |
@@ -119,19 +119,19 @@ food-ordering/
 
 ## Phase 0: Setup (Week 1, Day 1 to 2)
 
-- [ ] **P0-01** Create Git repo `food-ordering` with `core-service/`, `order-service/`, `notification-service/`, `frontend/`, `tools/`, and `.gitignore`.
+- [x] **P0-01** Create Git repo `food-ordering` with `core-service/`, `order-service/`, `notification-service/`, `frontend/`, `tools/`, and `.gitignore`. *(Local repo initialized on `main`; push to GitHub when remote is created.)*
   - *Done when:* repo exists locally and on GitHub with an initial commit.
-- [ ] **P0-02** Add `AGENTS.md` with the services table, Kafka contract, envelope, and Fixed Decisions.
+- [x] **P0-02** Add `AGENTS.md` with the services table, Kafka contract, envelope, and Fixed Decisions.
   - *Done when:* the agent can summarize the service boundaries back correctly.
-- [ ] **P0-03** Write `docker-compose.yml`: `postgres` (16, init script creates `core_db`, `order_db`, `notification_db`), `kafka` (`apache/kafka`, KRaft, 3 partitions default), `kafka-ui`.
+- [x] **P0-03** Write `docker-compose.yml`: `postgres` (16, init script creates `core_db`, `order_db`, `notification_db`), `kafka` (`apache/kafka`, KRaft, 3 partitions default), `kafka-ui`.
   - *Done when:* `docker compose up -d` starts all three, Kafka UI shows the cluster at `localhost:9000` (8080 is used by core-service), and all three databases exist.
-- [ ] **P0-04** Generate three Spring Boot projects: `core-service`, `order-service`, `notification-service`. Dependencies: Spring Web, Spring Data JPA, Spring Security, Spring for Apache Kafka, PostgreSQL Driver, Validation, Flyway. Set ports 8080, 8081, 8082.
+- [x] **P0-04** Generate three Spring Boot projects: `core-service`, `order-service`, `notification-service`. Dependencies: Spring Web, Spring Data JPA, Spring Security, Spring for Apache Kafka, PostgreSQL Driver, Validation, Flyway. Set ports 8080, 8081, 8082.
   - *Done when:* all three start and connect to their own database and to Kafka.
-- [ ] **P0-05** Add `GET /api/health` to each service returning `{"status":"UP"}`.
+- [x] **P0-05** Add `GET /api/health` to each service returning `{"status":"UP"}`.
   - *Done when:* curl on each port returns the JSON.
-- [ ] **P0-06** Generate Angular app in `frontend/` with Tailwind CSS and routing.
+- [x] **P0-06** Generate Angular app in `frontend/` with Tailwind CSS and routing.
   - *Done when:* `ng serve` shows the default page with Tailwind classes working.
-- [ ] **P0-07** Angular dev proxy (`proxy.conf.json`), with these rules in order:
+- [x] **P0-07** Angular dev proxy (`proxy.conf.json`), with these rules in order:
   - `/api/cart/**` and `/api/orders/**` go to `localhost:8081`
   - `/api/restaurant/orders/*/status` (PATCH) goes to `localhost:8081`
   - all other `/api/**` go to `localhost:8080`, including `/api/restaurant/orders` (GET) and `/api/restaurant/orders/stream`
@@ -253,7 +253,7 @@ food-ordering/
 
 | Date | Task | Note |
 |---|---|---|
-| | | |
+| 2026-12-01 | P0-01 to P0-07 | Completed Phase 0 setup: Git repo, AGENTS.md, docker-compose (Postgres 16 + Kafka KRaft + Kafka UI :9000), 3 Spring Boot 3.4.3 services (`com.foodit`), Angular + Tailwind frontend, and proxy verified live. |
 
 ## Decision Log
 
