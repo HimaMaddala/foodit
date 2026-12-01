@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CatalogService, MenuItemDto, RestaurantMenuResponse } from '../core/catalog.service';
+import { CartService } from '../core/cart.service';
 
 @Component({
   selector: 'app-restaurant-menu',
   imports: [RouterLink],
   template: `
-    <div class="space-y-6">
+    <div class="space-y-6 pb-20 sm:pb-6">
       <a routerLink="/" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-orange-600">
         ← Back to restaurants
       </a>
@@ -35,9 +36,14 @@ import { CatalogService, MenuItemDto, RestaurantMenuResponse } from '../core/cat
           </div>
         </div>
 
-        @if (notice()) {
-          <div class="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
-            {{ notice() }}
+        @if (toast()) {
+          <div
+            class="rounded-xl border px-4 py-3 text-sm"
+            [class]="toastIsError()
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-800'"
+          >
+            {{ toast() }}
           </div>
         }
 
@@ -59,11 +65,11 @@ import { CatalogService, MenuItemDto, RestaurantMenuResponse } from '../core/cat
                     </div>
                     <button
                       type="button"
-                      [disabled]="!item.available"
+                      [disabled]="!item.available || addingId() === item.id"
                       (click)="addToCart(item)"
                       class="shrink-0 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                     >
-                      Add
+                      {{ addingId() === item.id ? 'Adding...' : 'Add' }}
                     </button>
                   </div>
                 }
@@ -78,11 +84,14 @@ import { CatalogService, MenuItemDto, RestaurantMenuResponse } from '../core/cat
 export class RestaurantMenuComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly catalog = inject(CatalogService);
+  private readonly cart = inject(CartService);
 
   protected readonly menu = signal<RestaurantMenuResponse | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly notice = signal<string | null>(null);
+  protected readonly toast = signal<string | null>(null);
+  protected readonly toastIsError = signal(false);
+  protected readonly addingId = signal<string | null>(null);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -105,6 +114,20 @@ export class RestaurantMenuComponent implements OnInit {
   }
 
   addToCart(item: MenuItemDto): void {
-    this.notice.set(`Selected "${item.name}" (₹${item.price}) — Cart integration arrives in Phase 2.`);
+    this.addingId.set(item.id);
+    this.toast.set(null);
+
+    this.cart.addItem(item.id, 1).subscribe({
+      next: () => {
+        this.addingId.set(null);
+        this.toastIsError.set(false);
+        this.toast.set(`Added "${item.name}" to your cart.`);
+      },
+      error: (err) => {
+        this.addingId.set(null);
+        this.toastIsError.set(true);
+        this.toast.set(err?.error?.error ?? 'Could not add item to cart.');
+      }
+    });
   }
 }
